@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Arena Turf — Football & Cricket</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+
+/* ===== THEME TOKENS ===== */
+[data-theme="light"] {
+  --bg:        #F5F2EE;
+  --bg2:       #EDEAE5;
+  --bg3:       #E4E0D9;
+  --surface:   #FFFFFF;
+  --text:      #181410;
+  --muted:     #7A7168;
+  --accent:    #E84F1C;
+  --accent2:   #FF7A00;
+  --border:    rgba(24,20,16,0.10);
+  --shadow:    0 4px 32px rgba(0,0,0,0.10);
+  --invert:    #181410;
+  --on-accent: #FFFFFF;
+  --nav-bg:    rgba(245,242,238,0.92);
+  --card:      #FFFFFF;
+  --number:    rgba(24,20,16,0.06);
+}
+[data-theme="dark"] {
+  --bg:        #0E0D0B;
+  --bg2:       #141210;
+  --bg3:       #1A1814;
+  --surface:   #1F1D19;
+  --text:      #F0EDE8;
+  --muted:     #857E74;
+  --accent:    #FF5C1F;
+  --accent2:   #FF9A3C;
+  --border:    rgba(240,237,232,0.09);
+  --shadow:    0 4px 40px rgba(0,0,0,0.5);
+  --invert:    #F0EDE8;
+  --on-accent: #FFFFFF;
+  --nav-bg:    rgba(14,13,11,0.94);
+  --card:      #1F1D19;
+  --number:    rgba(255,255,255,0.04);
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:background .35s,color .35s;
+  overflow-x:hidden;
+}
+
+/* ===== NAV ===== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 52px;
+  background:var(--nav-bg);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  transition:background .35s,border-color .35s;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;
+}
+.logo-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;
+}
+.logo-text{
+  font-family:'Oswald',sans-serif;
+  font-size:1.3rem;letter-spacing:2px;
+  color:var(--text);font-weight:700;
+}
+.logo-text span{color:var(--accent);}
+.nav-center{
+  display:flex;gap:40px;list-style:none;
+}
+.nav-center a{
+  text-decoration:none;color:var(--muted);
+  font-size:0.82rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  transition:color .2s;position:relative;
+}
+.nav-center a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;
+  background:var(--accent);transform:scaleX(0);transition:transform .2s;
+}
+.nav-center a:hover{color:var(--text);}
+.nav-center a:hover::after{transform:scaleX(1);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+
+/* Theme Toggle */
+.theme-toggle{
+  width:52px;height:28px;border-radius:100px;
+  border:1.5px solid var(--border);
+  background:var(--bg3);
+  cursor:pointer;position:relative;
+  transition:background .35s,border-color .35s;
+  display:flex;align-items:center;padding:3px;
+}
+.toggle-ball{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--accent);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;
+}
+[data-theme="dark"] .toggle-ball{transform:translateX(24px);}
+.nav-social{display:flex;gap:8px;}
+.nav-social a{
+  width:32px;height:32px;border-radius:6px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-decoration:none;
+  transition:all .2s;
+}
+.nav-social a:hover{color:var(--accent);border-color:var(--accent);}
+.nav-social svg{width:14px;height:14px;fill:currentColor;}
+.nav-cta{
+  background:var(--accent);color:var(--on-accent);
+  padding:9px 24px;border-radius:6px;
+  font-weight:700;font-size:0.82rem;letter-spacing:.8px;text-transform:uppercase;
+  text-decoration:none;
+  transition:all .2s;
+  box-shadow:0 4px 16px rgba(232,79,28,0.3);
+}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,79,28,0.4);}
+
+/* ===== HERO ===== */
+#hero{
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  padding-top:68px;
+  overflow:hidden;position:relative;
+}
+.hero-left{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:80px 52px 80px 52px;
+  position:relative;z-index:2;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent);color:var(--on-accent);
+  padding:6px 16px;border-radius:4px;
+  font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  width:fit-content;margin-bottom:28px;
+}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3.5rem,6vw,6.5rem);
+  line-height:1.0;
+  color:var(--text);
+  font-weight:900;
+  margin-bottom:12px;
+}
+.hero-title .line-accent{
+  color:var(--accent);
+  font-style:italic;
+}
+.hero-subtitle{
+  font-size:1.05rem;color:var(--muted);font-weight:300;
+  line-height:1.7;max-width:400px;margin-bottom:44px;
+}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:56px;}
+.btn-filled{
+  background:var(--text);color:var(--bg);
+  padding:14px 32px;border-radius:6px;
+  font-weight:700;font-size:0.9rem;letter-spacing:.5px;
+  text-decoration:none;transition:all .25s;
+}
+.btn-filled:hover{background:var(--accent);color:#fff;transform:translateY(-2px);}
+.btn-ghost{
+  border:1.5px solid var(--border);color:var(--text);
+  padding:14px 32px;border-radius:6px;
+  font-weight:600;font-size:0.9rem;letter-spacing:.5px;
+  text-decoration:none;transition:all .25s;
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.hero-numbers{
+  display:flex;gap:40px;
+  padding-top:36px;
+  border-top:1px solid var(--border);
+}
+.hero-num strong{
+  display:block;
+  font-family:'Oswald',sans-serif;
+  font-size:2.2rem;color:var(--accent);line-height:1;
+}
+.hero-num span{font-size:0.75rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* Hero Right - big photo collage */
+.hero-right{
+  position:relative;overflow:hidden;
+  background:var(--bg2);
+}
+.hero-img-main{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.85);
+}
+.hero-img-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--bg) 0%,transparent 40%);
+}
+.hero-badge-float{
+  position:absolute;bottom:40px;left:-24px;
+  background:var(--accent);color:#fff;
+  padding:14px 28px;border-radius:8px;
+  font-family:'Oswald',sans-serif;
+  font-size:1rem;letter-spacing:2px;text-transform:uppercase;
+  box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:10px;
+}
+.big-watermark{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-15deg);
+  font-family:'Oswald',sans-serif;font-size:18vw;font-weight:700;
+  color:rgba(0,0,0,0.04);white-space:nowrap;pointer-events:none;
+  letter-spacing:-4px;
+  transition:color .35s;
+}
+[data-theme="dark"] .big-watermark{color:rgba(255,255,255,0.03);}
+
+/* ===== TICKER STRIP ===== */
+.ticker-wrap{
+  background:var(--accent);color:#fff;
+  padding:12px 0;overflow:hidden;white-space:nowrap;
+  border-top:none;
+}
+.ticker-inner{
+  display:inline-flex;gap:0;
+  animation:ticker 22s linear infinite;
+}
+.ticker-item{
+  display:inline-flex;align-items:center;gap:16px;
+  padding:0 32px;
+  font-family:'Oswald',sans-serif;font-size:0.85rem;letter-spacing:2px;text-transform:uppercase;
+}
+.ticker-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ===== SECTIONS BASE ===== */
+section{padding:100px 52px;}
+.container{max-width:1200px;margin:0 auto;}
+.sec-num{
+  font-family:'Oswald',sans-serif;
+  font-size:6rem;font-weight:700;color:var(--number);
+  line-height:1;margin-bottom:-16px;
+  transition:color .35s;
+  user-select:none;
+}
+.sec-label{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:0.72rem;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--accent);margin-bottom:12px;
+}
+.sec-label::after{
+  content:'';display:block;width:32px;height:2px;background:var(--accent);
+}
+.sec-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,4vw,3.4rem);
+  color:var(--text);line-height:1.12;margin-bottom:16px;
+}
+.sec-desc{font-size:1rem;color:var(--muted);line-height:1.7;font-weight:300;max-width:500px;}
+
+/* ===== SPORTS SPLIT ===== */
+#sports{background:var(--bg2);padding:0;}
+.sports-split{display:grid;grid-template-columns:1fr 1fr;}
+.sport-panel{
+  padding:80px 60px;position:relative;overflow:hidden;
+  transition:background .35s;
+}
+.sport-panel:first-child{background:var(--surface);border-right:1px solid var(--border);}
+.sport-panel:last-child{background:var(--bg2);}
+.sport-emoji-big{font-size:4rem;margin-bottom:20px;display:block;}
+.sport-panel-title{
+  font-family:'Playfair Display',serif;
+  font-size:2.5rem;color:var(--text);font-weight:900;margin-bottom:12px;
+}
+.sport-panel-desc{font-size:0.95rem;color:var(--muted);line-height:1.7;margin-bottom:28px;}
+.sport-features{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.sport-features li{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.87rem;color:var(--text);font-weight:500;
+}
+.sport-features li::before{
+  content:'';width:8px;height:8px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;
+}
+.panel-big-num{
+  position:absolute;bottom:-20px;right:20px;
+  font-family:'Oswald',sans-serif;font-size:9rem;font-weight:700;
+  color:var(--number);line-height:1;pointer-events:none;
+  transition:color .35s;
+}
+
+/* ===== INFO ===== */
+#info{background:var(--bg);}
+.info-layout{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:32px;margin-top:56px;
+}
+.info-block{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+  transition:background .35s,border-color .35s,transform .3s,box-shadow .3s;
+}
+.info-block:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow);
+}
+.info-block-header{
+  padding:28px 32px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;
+}
+.info-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:rgba(232,79,28,0.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+}
+.info-block-title{
+  font-family:'Oswald',sans-serif;
+  font-size:1.3rem;letter-spacing:1px;color:var(--text);
+}
+.info-block-body{padding:28px 32px;}
+.loc-line{
+  display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;
+}
+.loc-bullet{
+  width:20px;height:20px;border-radius:50%;
+  background:rgba(232,79,28,0.12);border:2px solid var(--accent);
+  flex-shrink:0;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;
+}
+.loc-bullet::after{
+  content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);
+}
+.loc-line p{font-size:0.92rem;color:var(--text);line-height:1.6;}
+.loc-line p strong{color:var(--text);font-weight:600;}
+.map-btn{
+  margin-top:20px;display:flex;align-items:center;gap:10px;
+  padding:12px 20px;border-radius:8px;
+  border:1.5px solid var(--border);
+  color:var(--text);text-decoration:none;font-weight:600;font-size:0.85rem;
+  transition:all .2s;cursor:pointer;background:none;width:100%;justify-content:center;
+}
+.map-btn:hover{border-color:var(--accent);color:var(--accent);}
+.price-rows{display:flex;flex-direction:column;gap:0;}
+.price-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;border-bottom:1px solid var(--border);gap:12px;
+}
+.price-row:last-child{border-bottom:none;}
+.price-left strong{display:block;font-size:0.9rem;font-weight:600;color:var(--text);}
+.price-left span{font-size:0.76rem;color:var(--muted);}
+.price-amt{
+  font-family:'Oswald',sans-serif;font-size:1.4rem;
+  color:var(--accent);white-space:nowrap;font-weight:600;
+}
+.price-sub{font-size:0.7rem;color:var(--muted);text-align:right;}
+.price-note-box{
+  margin-top:20px;padding:14px 16px;
+  background:rgba(232,79,28,0.07);border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;
+  font-size:0.82rem;color:var(--muted);line-height:1.5;
+}
+
+/* ===== CONTACT ===== */
+#contact{
+  background:var(--text);
+  color:var(--bg);
+  padding:80px 52px;
+  position:relative;overflow:hidden;
+}
+[data-theme="dark"] #contact{background:var(--surface);}
+.contact-container{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:60px;align-items:center;
+}
+.contact-heading{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.4rem,4vw,3.8rem);
+  line-height:1.1;font-weight:900;
+  color:var(--bg);
+}
+[data-theme="dark"] .contact-heading{color:var(--text);}
+.contact-sub{
+  font-size:1rem;color:rgba(245,242,238,0.55);
+  margin-top:16px;line-height:1.6;font-weight:300;
+}
+[data-theme="dark"] .contact-sub{color:var(--muted);}
+.contact-cards{display:flex;flex-direction:column;gap:14px;}
+.c-card{
+  display:flex;align-items:center;gap:16px;
+  padding:18px 24px;border-radius:12px;
+  background:rgba(245,242,238,0.08);
+  border:1px solid rgba(245,242,238,0.12);
+  text-decoration:none;transition:all .25s;
+}
+[data-theme="dark"] .c-card{
+  background:rgba(240,237,232,0.05);
+  border:1px solid var(--border);
+}
+.c-card:hover{
+  background:rgba(232,79,28,0.15);
+  border-color:var(--accent);
+  transform:translateX(6px);
+}
+.c-icon{
+  width:44px;height:44px;border-radius:10px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.c-label{
+  font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(245,242,238,0.5);margin-bottom:2px;
+}
+[data-theme="dark"] .c-label{color:var(--muted);}
+.c-value{font-size:1rem;font-weight:700;color:var(--bg);}
+[data-theme="dark"] .c-value{color:var(--text);}
+.contact-accent-line{
+  position:absolute;right:0;top:0;bottom:0;
+  width:6px;background:var(--accent);
+}
+
+/* ===== GALLERY ===== */
+#gallery{background:var(--bg2);padding:80px 52px;}
+.gallery-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:48px;gap:20px;flex-wrap:wrap;
+}
+.gallery-tabs{display:flex;gap:8px;}
+.g-tab{
+  padding:8px 20px;border-radius:100px;
+  border:1.5px solid var(--border);
+  font-size:0.8rem;font-weight:600;letter-spacing:.5px;
+  color:var(--muted);background:none;cursor:pointer;
+  transition:all .2s;
+}
+.g-tab.active,.g-tab:hover{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+}
+.gallery-masonry{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:260px 200px;
+  gap:14px;
+}
+.g-card{
+  border-radius:12px;overflow:hidden;
+  position:relative;cursor:pointer;
+  background:var(--bg3);
+}
+.g-card:nth-child(1){grid-column:1;grid-row:1/3;}
+.g-card:nth-child(4){grid-column:2/4;grid-row:2;}
+.g-card img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .5s ease;display:block;
+}
+.g-card:hover img{transform:scale(1.06);}
+.g-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(14,13,11,.7) 0%,transparent 55%);
+  opacity:0;transition:opacity .3s;
+  display:flex;align-items:flex-end;padding:20px;
+}
+.g-card:hover .g-card-overlay{opacity:1;}
+.g-chip{
+  font-size:0.75rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:#fff;background:var(--accent);
+  padding:5px 14px;border-radius:4px;
+}
+
+/* ===== TESTIMONIALS ===== */
+#testimonials{background:var(--bg);}
+.testi-layout{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:20px;margin-top:56px;
+}
+.t-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:32px;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.t-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transform:scaleX(0);transition:transform .3s;transform-origin:left;
+}
+.t-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);}
+.t-card:hover::before{transform:scaleX(1);}
+.t-stars{display:flex;gap:3px;margin-bottom:16px;}
+.t-stars span{color:var(--accent);font-size:0.9rem;}
+.t-text{
+  font-size:0.94rem;color:var(--text);line-height:1.75;font-weight:300;
+  margin-bottom:24px;font-style:italic;
+}
+.t-text::before{
+  content:'\201C';font-family:'Playfair Display',serif;
+  font-size:2.5rem;color:var(--accent);line-height:0;vertical-align:-0.6em;
+  margin-right:4px;
+}
+.t-author{display:flex;align-items:center;gap:12px;}
+.t-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Oswald',sans-serif;font-size:1rem;color:#fff;font-weight:700;
+  flex-shrink:0;
+}
+.t-name{font-size:0.9rem;font-weight:700;color:var(--text);}
+.t-role{font-size:0.75rem;color:var(--muted);}
+
+/* ===== SOCIAL SECTION ===== */
+#social{background:var(--bg3);padding:72px 52px;border-top:1px solid var(--border);}
+.social-layout{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:32px;flex-wrap:wrap;
+}
+.social-head h2{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;color:var(--text);margin-bottom:6px;
+}
+.social-head p{font-size:0.9rem;color:var(--muted);}
+.social-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.s-btn{
+  display:flex;align-items:center;gap:9px;
+  padding:11px 22px;border-radius:8px;
+  font-weight:700;font-size:0.8rem;letter-spacing:.5px;text-transform:uppercase;
+  text-decoration:none;transition:all .25s;border:1.5px solid transparent;
+  cursor:pointer;
+}
+.s-btn svg{width:17px;height:17px;fill:currentColor;flex-shrink:0;}
+.s-btn:hover{transform:translateY(-3px);}
+.s-insta{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;}
+.s-insta:hover{box-shadow:0 8px 24px rgba(253,29,29,0.35);}
+.s-fb{background:#1877f2;color:#fff;}
+.s-fb:hover{box-shadow:0 8px 24px rgba(24,119,242,0.3);}
+.s-yt{background:#ff0000;color:#fff;}
+.s-yt:hover{box-shadow:0 8px 24px rgba(255,0,0,0.3);}
+.s-wa{background:#25d366;color:#fff;}
+.s-wa:hover{box-shadow:0 8px 24px rgba(37,211,102,0.3);}
+.s-tw{background:var(--surface);color:var(--text);border-color:var(--border);}
+.s-tw:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ===== FOOTER ===== */
+footer{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:32px 52px;
+  transition:background .35s;
+}
+.foot-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.foot-logo{
+  font-family:'Oswald',sans-serif;
+  font-size:1.2rem;letter-spacing:2px;color:var(--text);font-weight:700;
+}
+.foot-logo span{color:var(--accent);}
+.foot-links{display:flex;gap:28px;list-style:none;}
+.foot-links a{color:var(--muted);font-size:0.82rem;text-decoration:none;transition:color .2s;}
+.foot-links a:hover{color:var(--accent);}
+.foot-social{display:flex;gap:8px;}
+.foot-social a{
+  width:34px;height:34px;border-radius:6px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-decoration:none;transition:all .2s;
+}
+.foot-social a:hover{color:var(--accent);border-color:var(--accent);}
+.foot-social svg{width:14px;height:14px;fill:currentColor;}
+.foot-copy{font-size:0.78rem;color:var(--muted);}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(36px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.hero-left > *{
+  animation:fadeSlideUp .7s ease both;
+}
+.hero-left > *:nth-child(1){animation-delay:.05s;}
+.hero-left > *:nth-child(2){animation-delay:.12s;}
+.hero-left > *:nth-child(3){animation-delay:.19s;}
+.hero-left > *:nth-child(4){animation-delay:.26s;}
+.hero-left > *:nth-child(5){animation-delay:.33s;}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-28px);transition:opacity .6s ease,transform .6s ease;}
+.reveal-l.visible{opacity:1;transform:translateX(0);}
+.reveal-r{opacity:0;transform:translateX(28px);transition:opacity .6s ease,transform .6s ease;}
+.reveal-r.visible{opacity:1;transform:translateX(0);}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:960px){
+  nav{padding:0 20px;}
+  .nav-center{display:none;}
+  #hero{grid-template-columns:1fr;min-height:auto;}
+  .hero-left{padding:60px 20px 40px;}
+  .hero-right{height:280px;}
+  section{padding:64px 20px;}
+  #gallery{padding:64px 20px;}
+  #social{padding:56px 20px;}
+  #contact{padding:60px 20px;}
+  footer{padding:28px 20px;}
+  .sports-split{grid-template-columns:1fr;}
+  .sport-panel:first-child{border-right:none;border-bottom:1px solid var(--border);}
+  .info-layout{grid-template-columns:1fr;}
+  .gallery-masonry{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .g-card:nth-child(1){grid-column:auto;grid-row:auto;}
+  .g-card:nth-child(4){grid-column:auto;grid-row:auto;}
+  .testi-layout{grid-template-columns:1fr;}
+  .contact-container{grid-template-columns:1fr;}
+  .gallery-header{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a class="logo" href="#hero">
+    <div class="logo-icon">🏟</div>
+    <span class="logo-text">ARENA <span>TURF</span></span>
+  </a>
+  <ul class="nav-center">
+    <li><a href="#sports">Sports</a></li>
+    <li><a href="#info">Pricing</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+      <div class="toggle-ball" id="toggleBall">☀️</div>
+    </button>
+    <div class="nav-social">
+      <a href="https://instagram.com/arenaturf" target="_blank" title="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </a>
+      <a href="https://facebook.com/arenaturf" target="_blank" title="Facebook">
+        <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </a>
+    </div>
+    <a class="nav-cta" href="tel:+919876543210">📞 Book Slot</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">⚽ Football &nbsp;·&nbsp; 🏏 Cricket &nbsp;·&nbsp; Neyveli</div>
+    <h1 class="hero-title">
+      Play On<br>
+      <span class="line-accent">Premium</span><br>
+      Turf.
+    </h1>
+    <p class="hero-subtitle">
+      Professional-grade synthetic turf for football and cricket — floodlit, fully equipped, and open from dawn to midnight.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-filled" href="tel:+919876543210">Call & Book Now</a>
+      <a class="btn-ghost" href="#gallery">View Gallery</a>
+    </div>
+    <div class="hero-numbers">
+      <div class="hero-num"><strong>2</strong><span>Turfs</span></div>
+      <div class="hero-num"><strong>18hrs</strong><span>Daily Open</span></div>
+      <div class="hero-num"><strong>₹300</strong><span>Starting Price</span></div>
+      <div class="hero-num"><strong>500+</strong><span>Players</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="big-watermark">TURF</div>
+    <img class="hero-img-main" src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=900&q=85&fit=crop" alt="Premium football turf"/>
+    <div class="hero-img-overlay"></div>
+    <div class="hero-badge-float">
+      🏆 &nbsp; Neyveli's #1 Sports Arena
+    </div>
+  </div>
+</section>
+
+<!-- ===== TICKER ===== -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="ticker-dot"></span>Football 5-a-side</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Cricket Box</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Floodlit Nights</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Net Practice</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Tournaments</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Open 6 AM – 12 AM</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Free Parking</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Football 5-a-side</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Cricket Box</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Floodlit Nights</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Net Practice</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Tournaments</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Open 6 AM – 12 AM</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Free Parking</span>
+  </div>
+</div>
+
+<!-- ===== SPORTS ===== -->
+<div id="sports">
+  <div class="sports-split">
+    <div class="sport-panel reveal-l">
+      <span class="sport-emoji-big">⚽</span>
+      <h2 class="sport-panel-title">Football</h2>
+      <p class="sport-panel-desc">FIFA-grade synthetic grass. Proper markings, goal posts, and floodlighting — everything you need to run a real game.</p>
+      <ul class="sport-features">
+        <li>5-a-side & 7-a-side pitches</li>
+        <li>Full floodlit lighting system</li>
+        <li>Shock-absorbing synthetic turf</li>
+        <li>Proper boundary & penalty markings</li>
+        <li>Changeable goal post sizes</li>
+      </ul>
+      <div class="panel-big-num">⚽</div>
+    </div>
+    <div class="sport-panel reveal-r">
+      <span class="sport-emoji-big">🏏</span>
+      <h2 class="sport-panel-title">Cricket</h2>
+      <p class="sport-panel-desc">Box cricket courts and dedicated net practice lanes with hard-wearing synthetic wickets and proper pitch dimensions.</p>
+      <ul class="sport-features">
+        <li>Box cricket court (8 players)</li>
+        <li>3 dedicated net practice lanes</li>
+        <li>Synthetic matting wickets</li>
+        <li>Standard pitch dimensions</li>
+        <li>Equipment available on request</li>
+      </ul>
+      <div class="panel-big-num">🏏</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INFO: LOCATION + PRICING ===== -->
+<section id="info">
+  <div class="container">
+    <div class="reveal">
+      <div class="sec-num">02</div>
+      <div class="sec-label">Plan Your Visit</div>
+      <h2 class="sec-title">Location &amp; Pricing</h2>
+      <p class="sec-desc">Walk in any day or book ahead — slots available from 6 AM to midnight, every day of the week.</p>
+    </div>
+    <div class="info-layout">
+
+      <!-- Location -->
+      <div class="info-block reveal-l">
+        <div class="info-block-header">
+          <div class="info-icon">📍</div>
+          <div class="info-block-title">Find Us</div>
+        </div>
+        <div class="info-block-body">
+          <div class="loc-line">
+            <div class="loc-bullet"></div>
+            <p><strong>Arena Sports Turf</strong><br>Near NLCIL Main Gate, Neyveli Township,<br>Cuddalore District, Tamil Nadu — 607 803</p>
+          </div>
+          <div class="loc-line">
+            <div class="loc-bullet"></div>
+            <p>⏰ <strong>Open Daily:</strong> 6:00 AM – 12:00 AM</p>
+          </div>
+          <div class="loc-line">
+            <div class="loc-bullet"></div>
+            <p>🚗 10 min from Neyveli Bus Stand · Free parking on site</p>
+          </div>
+          <div class="loc-line">
+            <div class="loc-bullet"></div>
+            <p>🚿 Changing rooms · Drinking water · Seating area</p>
+          </div>
+          <button class="map-btn" onclick="window.open('https://maps.google.com','_blank')">
+            🗺️ &nbsp; Open in Google Maps
+          </button>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="info-block reveal-r">
+        <div class="info-block-header">
+          <div class="info-icon">💰</div>
+          <div class="info-block-title">Slot Pricing</div>
+        </div>
+        <div class="info-block-body">
+          <div class="price-rows">
+            <div class="price-row">
+              <div class="price-left"><strong>Football 5-a-side</strong><span>Per hour · Up to 10 players</span></div>
+              <div><div class="price-amt">₹700</div><div class="price-sub">/ hour</div></div>
+            </div>
+            <div class="price-row">
+              <div class="price-left"><strong>Football 7-a-side</strong><span>Per hour · Up to 14 players</span></div>
+              <div><div class="price-amt">₹900</div><div class="price-sub">/ hour</div></div>
+            </div>
+            <div class="price-row">
+              <div class="price-left"><strong>Cricket Box</strong><span>Per hour · Up to 8 players</span></div>
+              <div><div class="price-amt">₹600</div><div class="price-sub">/ hour</div></div>
+            </div>
+            <div class="price-row">
+              <div class="price-left"><strong>Net Practice Lane</strong><span>Per lane · Per hour</span></div>
+              <div><div class="price-amt">₹300</div><div class="price-sub">/ hour</div></div>
+            </div>
+            <div class="price-row">
+              <div class="price-left"><strong>Early Bird (6–9 AM)</strong><span>Any sport · Morning discount</span></div>
+              <div><div class="price-amt">₹500</div><div class="price-sub">/ hour</div></div>
+            </div>
+          </div>
+          <div class="price-note-box">
+            💡 Weekend & holiday pricing may vary. Call for tournament packages &amp; group discounts.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<div id="contact">
+  <div class="contact-accent-line"></div>
+  <div class="contact-container">
+    <div class="reveal-l">
+      <h2 class="contact-heading">Ready to<br><em>Hit the Turf?</em></h2>
+      <p class="contact-sub">Call us, WhatsApp us, or just show up. We're open 6 AM to midnight, seven days a week.</p>
+    </div>
+    <div class="contact-cards reveal-r">
+      <a class="c-card" href="tel:+919876543210">
+        <div class="c-icon">📞</div>
+        <div>
+          <div class="c-label">Primary Number</div>
+          <div class="c-value">+91 98765 43210</div>
+        </div>
+      </a>
+      <a class="c-card" href="https://wa.me/919876543210" target="_blank">
+        <div class="c-icon">💬</div>
+        <div>
+          <div class="c-label">WhatsApp Booking</div>
+          <div class="c-value">+91 98765 43210</div>
+        </div>
+      </a>
+      <a class="c-card" href="tel:+919123456780">
+        <div class="c-icon">📱</div>
+        <div>
+          <div class="c-label">Alternate Number</div>
+          <div class="c-value">+91 91234 56780</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GALLERY ===== -->
+<section id="gallery">
+  <div class="container">
+    <div class="gallery-header reveal">
+      <div>
+        <div class="sec-num">03</div>
+        <div class="sec-label">Photo Gallery</div>
+        <h2 class="sec-title">The Arena</h2>
+      </div>
+      <div class="gallery-tabs">
+        <button class="g-tab active">All</button>
+        <button class="g-tab">Football</button>
+        <button class="g-tab">Cricket</button>
+      </div>
+    </div>
+    <div class="gallery-masonry reveal">
+      <div class="g-card">
+        <img src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=700&q=80&fit=crop" alt="Football pitch"/>
+        <div class="g-card-overlay"><span class="g-chip">⚽ Football Pitch</span></div>
+      </div>
+      <div class="g-card">
+        <img src="https://images.unsplash.com/photo-1553778263-73a83bab9b0c?w=700&q=80&fit=crop" alt="Night game"/>
+        <div class="g-card-overlay"><span class="g-chip">💡 Night Game</span></div>
+      </div>
+      <div class="g-card">
+        <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=700&q=80&fit=crop" alt="Cricket ground"/>
+        <div class="g-card-overlay"><span class="g-chip">🏏 Cricket</span></div>
+      </div>
+      <div class="g-card">
+        <img src="https://images.unsplash.com/photo-1487466365202-1afdb86c764e?w=1000&q=80&fit=crop" alt="Synthetic turf surface"/>
+        <div class="g-card-overlay"><span class="g-chip">🌿 Premium Turf</span></div>
+      </div>
+      <div class="g-card">
+        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=80&fit=crop" alt="Players in action"/>
+        <div class="g-card-overlay"><span class="g-chip">🏆 In Action</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section id="testimonials">
+  <div class="container">
+    <div class="reveal">
+      <div class="sec-num">04</div>
+      <div class="sec-label">Reviews</div>
+      <h2 class="sec-title">What Players Say</h2>
+      <p class="sec-desc">Trusted by hundreds of players across Neyveli and the Cuddalore district.</p>
+    </div>
+    <div class="testi-layout">
+
+      <div class="t-card reveal">
+        <div class="t-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="t-text">Best turf in Neyveli, no doubt. The surface quality is outstanding and the lights are perfect for late night games. Booked every weekend now!</p>
+        <div class="t-author">
+          <div class="t-avatar">RK</div>
+          <div><div class="t-name">Rajesh Kumar</div><div class="t-role">Weekend Footballer, Neyveli</div></div>
+        </div>
+      </div>
+
+      <div class="t-card reveal">
+        <div class="t-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="t-text">We host our company cricket tournaments here and it never disappoints. The box cricket setup is amazing and pitch is perfectly maintained every time.</p>
+        <div class="t-author">
+          <div class="t-avatar">SA</div>
+          <div><div class="t-name">Senthil Arumugam</div><div class="t-role">NLC Employee · Cricket Captain</div></div>
+        </div>
+      </div>
+
+      <div class="t-card reveal">
+        <div class="t-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span></div>
+        <p class="t-text">Great value — ₹700 per hour for a proper floodlit turf is unbeatable in this area. WhatsApp booking is super convenient too.</p>
+        <div class="t-author">
+          <div class="t-avatar">PM</div>
+          <div><div class="t-name">Priya Murugan</div><div class="t-role">Football Player & Coach</div></div>
+        </div>
+      </div>
+
+      <div class="t-card reveal">
+        <div class="t-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="t-text">Net practice lanes are excellent — clean, well-lit, and good bounce. My cricket students practice here three times a week without fail.</p>
+        <div class="t-author">
+          <div class="t-avatar">KV</div>
+          <div><div class="t-name">Karthik Vel</div><div class="t-role">Cricket Coach, Neyveli Academy</div></div>
+        </div>
+      </div>
+
+      <div class="t-card reveal">
+        <div class="t-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="t-text">Early morning slots are incredible. Fresh air, dew on turf, and the price is a steal at ₹500/hr. One of my favorite ways to start the day.</p>
+        <div class="t-author">
+          <div class="t-avatar">AP</div>
+          <div><div class="t-name">Anitha Prabhu</div><div class="t-role">Fitness Enthusiast & Daily Player</div></div>
+        </div>
+      </div>
+
+      <div class="t-card reveal">
+        <div class="t-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="t-text">Hosted our school sports day here. Staff was very helpful, both sports ran smoothly, and the children loved every minute of it.</p>
+        <div class="t-author">
+          <div class="t-avatar">MS</div>
+          <div><div class="t-name">Mani Shankar</div><div class="t-role">School PE Teacher</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== SOCIAL ===== -->
+<div id="social">
+  <div class="social-layout">
+    <div class="social-head reveal-l">
+      <div class="sec-label">Follow Us</div>
+      <h2>Stay in the Game</h2>
+      <p>Highlights, slot alerts &amp; updates across all platforms</p>
+    </div>
+    <div class="social-btns reveal-r">
+      <a class="s-btn s-insta" href="https://instagram.com/arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram
+      </a>
+      <a class="s-btn s-fb" href="https://facebook.com/arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        Facebook
+      </a>
+      <a class="s-btn s-yt" href="https://youtube.com/@arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+        YouTube
+      </a>
+      <a class="s-btn s-wa" href="https://wa.me/919876543210" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a class="s-btn s-tw" href="https://x.com/arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X / Twitter
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-logo">ARENA <span>TURF</span></div>
+    <ul class="foot-links">
+      <li><a href="#sports">Sports</a></li>
+      <li><a href="#info">Pricing</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="foot-social">
+      <a href="https://instagram.com/arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      </a>
+      <a href="https://facebook.com/arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </a>
+      <a href="https://youtube.com/@arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+      </a>
+      <a href="https://wa.me/919876543210" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+      </a>
+      <a href="https://x.com/arenaturf" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+    </div>
+    <div class="foot-copy">© 2025 Arena Turf, Neyveli · All rights reserved</div>
+  </div>
+</footer>
+
+<script>
+// ===== THEME TOGGLE =====
+const html = document.documentElement;
+const btn  = document.getElementById('themeToggle');
+const ball = document.getElementById('toggleBall');
+
+// Load saved preference
+const saved = localStorage.getItem('turf-theme') || 'light';
+html.setAttribute('data-theme', saved);
+ball.textContent = saved === 'dark' ? '🌙' : '☀️';
+
+btn.addEventListener('click', () => {
+  const current = html.getAttribute('data-theme');
+  const next    = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  ball.textContent = next === 'dark' ? '🌙' : '☀️';
+  localStorage.setItem('turf-theme', next);
+});
+
+// ===== SCROLL REVEAL =====
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 90);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => io.observe(el));
+
+// ===== GALLERY TABS (simple animation) =====
+document.querySelectorAll('.g-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.g-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+// ===== NAV SHADOW ON SCROLL =====
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  nav.style.boxShadow = window.scrollY > 60
+    ? '0 2px 24px rgba(0,0,0,0.12)'
+    : 'none';
+});
+</script>
+</body>
+</html>
